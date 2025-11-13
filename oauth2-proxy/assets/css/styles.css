@@ -1,0 +1,80 @@
+body {
+  margin: 0;
+  padding: 0;
+  height: 100vh;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  overflow: hidden;
+}
+
+/* Full-screen background image */
+.bg-img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  z-index: -1;
+}
+
+/* Container for all content */
+.main {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  z-index: 0;
+}
+
+/* Sign-in box centering */
+.sign-in-box {
+  max-width: 400px;
+  margin: 10.5rem auto;
+  background-color: rgba(255, 255, 255, 0.95);
+  padding: 40px;
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+  position: relative;
+  z-index: 1;
+}
+
+/* Logo area spacing */
+.logo-box {
+  margin-bottom: 2rem;
+}
+
+/* Error alert box */
+.alert {
+  padding: 0.75rem 1rem;
+  background-color: #f44336;
+  color: white;
+  border-radius: 6px;
+  margin-top: 1rem;
+  position: relative;
+}
+
+/* Close button inside alert */
+.closebtn {
+  position: absolute;
+  top: 0.4rem;
+  right: 1rem;
+  font-size: 1.2rem;
+  cursor: pointer;
+  color: white;
+  font-weight: bold;
+  transition: color 0.2s;
+}
+
+.closebtn:hover {
+  color: #000;
+}
+
+/* Transparent footer */
+.footer {
+  background-color: transparent;
+  padding: 85px;
+}
+
+/* Footer links */
+footer a {
+  text-decoration: underline;
+}

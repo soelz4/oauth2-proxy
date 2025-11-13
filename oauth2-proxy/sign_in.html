@@ -1,0 +1,130 @@
+{{define "sign_in.html"}}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"
+    />
+    <title>Sign In</title>
+
+    <!-- ICON -->
+    <link rel="icon" type="image/png" href="assets/icon/robot.png">
+
+    <!-- Bulma CSS Framework -->
+    <link rel="stylesheet" href="{{.ProxyPrefix}}/static/css/bulma.min.css" />
+
+    <!-- Your custom static styles served via NGINX -->
+    <link rel="stylesheet" href="assets/css/styles.css" />
+  </head>
+  <body>
+    <div class="main">
+      <img src="assets/img/bg.jpg" class="bg-img" />
+      <section class="section">
+        <div class="box sign-in-box has-text-centered">
+          {{ if .LogoData }}
+          <div class="logo-box">{{.LogoData}}</div>
+          {{ end }}
+
+          <!-- OAuth Sign-In -->
+          <form method="GET" action="{{.ProxyPrefix}}/start">
+            <input type="hidden" name="rd" value="{{.Redirect}}" />
+            {{ if .SignInMessage }}
+            <p class="block">{{.SignInMessage}}</p>
+            {{ end }}
+            <button type="submit" class="button is-primary">
+              Connect to DevSecOps
+            </button>
+          </form>
+
+          <!-- Username/Password Sign-In -->
+          {{ if .CustomLogin }}
+          <hr />
+          <form method="POST" action="{{.ProxyPrefix}}/sign_in">
+            <input type="hidden" name="rd" value="{{.Redirect}}" />
+
+            <div class="field">
+              <label class="label" for="username">Username</label>
+              <div class="control">
+                <input
+                  class="input"
+                  type="text"
+                  name="username"
+                  id="username"
+                  placeholder="e.g. userx@example.com"
+                />
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="label" for="password">Password</label>
+              <div class="control">
+                <input
+                  class="input"
+                  type="password"
+                  name="password"
+                  id="password"
+                  placeholder="********"
+                />
+              </div>
+            </div>
+
+            <button class="button is-primary">Sign in</button>
+          </form>
+          {{ end }}
+
+          <!-- Error Messages -->
+          {{ if eq .StatusCode 400 401 }}
+          <div class="alert">
+            <span
+              class="closebtn"
+              onclick="this.parentElement.style.display='none';"
+              >&times;</span
+            >
+            {{ if eq .StatusCode 400 }} {{.StatusCode}}: Username cannot be
+            empty {{ else }} {{.StatusCode}}: Invalid Username or Password {{
+            end }}
+          </div>
+          {{ end }}
+        </div>
+      </section>
+
+      <!-- Redirect hash appending -->
+      <script>
+        if (window.location.hash) {
+          (function () {
+            const inputs = document.getElementsByName("rd");
+            for (let input of inputs) {
+              const idx = input.value.indexOf("#");
+              if (idx >= 0) input.value = input.value.substring(0, idx);
+              input.value += window.location.hash;
+            }
+          })();
+        }
+      </script>
+
+      <!-- Footer -->
+      <!--
+      <footer class="footer has-text-grey is-size-7 has-text-centered">
+        <div class="content">
+          {{ if eq .Footer "-" }} {{ else if eq .Footer "" }}
+          <p>
+            Secured with
+            <a
+              href="https://github.com/oauth2-proxy/oauth2-proxy#oauth2_proxy"
+              class="has-text-grey"
+              >OAuth2 Proxy</a
+            >
+            version {{.Version}}
+          </p>
+          {{ else }}
+          <p>{{.Footer}}</p>
+          {{ end }}
+        </div>
+      </footer>
+      -->
+    </div>
+  </body>
+</html>
+{{end}}

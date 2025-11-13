@@ -1,0 +1,37 @@
+services:
+  oauth2-proxy:
+    image: quay.io/oauth2-proxy/oauth2-proxy:v7.13.0-amd64
+    container_name: oauth2-proxy
+    volumes:
+      - /opt/oauth2-proxy:/custom-ui:Z
+      - /etc/ssl/certs/keycloak-ca.crt:/etc/ssl/certs/keycloak-ca.crt:ro
+    environment:
+      - OAUTH2_PROXY_PROVIDER=keycloak-oidc
+      - OAUTH2_PROXY_CLIENT_ID=${OAUTH2_PROXY_CLIENT_ID}
+      - OAUTH2_PROXY_HTTP_ADDRESS=0.0.0.0:4180
+      - OAUTH2_PROXY_CLIENT_SECRET=${OAUTH2_PROXY_CLIENT_SECRET}
+      - OAUTH2_PROXY_COOKIE_SECRET=${OAUTH2_PROXY_COOKIE_SECRET}
+      - OAUTH2_PROXY_REDIRECT_URL=<your_redirect_url>
+      - OAUTH2_PROXY_CUSTOM_SIGN_IN_LOGO=/custom-ui/assets/logo/logo.png
+      - OAUTH2_PROXY_EMAIL_DOMAINS=*
+      - OAUTH2_PROXY_OIDC_ISSUER_URL=<your_oidc_issuer_url>
+      - SSL_CERT_FILE=/etc/ssl/certs/keycloak-ca.crt
+      - OAUTH2_PROXY_UPSTREAMS=<your_upstream_url>
+      - OAUTH2_PROXY_UPSTREAM_TIMEOUT=20s
+      - OAUTH2_PROXY_CUSTOM_TEMPLATES_DIR=/custom-ui
+      - OAUTH2_PROXY_COOKIE_SECURE=false
+      - OAUTH2_PROXY_OIDC_EMAIL_VERIFIED=false
+      - OAUTH2_PROXY_SKIP_EMAIL_VERIFICATION=true
+    restart: unless-stopped
+  nginx:
+    image: cgr.dev/chainguard/nginx:latest
+    # image: nginx:1.29.2-alpine3.22
+    container_name: nginx
+    ports:
+      - "443:443"
+      - "80:80"
+    volumes:
+      - ./oauth2-proxy/assets:/usr/share/nginx/html/assets:ro,Z
+      - ./oauth2-proxy/nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./oauth2-proxy/nginx/certs:/etc/nginx/certs:ro
+    restart: unless-stopped

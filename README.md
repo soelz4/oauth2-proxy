@@ -2,7 +2,7 @@
 
 This repository contains a ready-to-deploy OAuth2 Proxy authentication server setup using **NGINX** as a reverse proxy and **Docker Compose** for service orchestration. It is used internally at **BEHSA** for authentication and secure routing of internal services.
 
-![ScreenShot](./screenshot.png "ScreenShot")
+![ScreenShot](./screenshot.jpg "ScreenShot")
 
 ## 📁 Folder Structure
 
@@ -61,6 +61,42 @@ The NGINX configuration file is located at:
 
 Make sure to update the proxy settings if you change port mappings or upstream services.
 
+```conf
+server {
+    listen 443 ssl;
+    server_name <your_server_ip>/<your_server_domain>;
+
+    ssl_certificate /etc/nginx/certs/public.crt;
+    ssl_certificate_key /etc/nginx/certs/private.key;
+
+    location / {
+        proxy_pass http://oauth2-proxy:4180;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Scheme $scheme;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # timeout
+    proxy_connect_timeout 7200s;
+    proxy_send_timeout    7200s;
+    proxy_read_timeout    7200s;
+    send_timeout          7200s;
+
+    location /assets/ {
+        root /usr/share/nginx/html/;
+        autoindex off;
+    }
+}
+
+server {
+    listen 80;
+    server_name <your_server_ip>/<your_server_domain>;
+    return 301 https://$host$request_uri;
+}
+```
+
 ### 4 - Docker Compose Configuration
 
 ```yaml
@@ -106,16 +142,30 @@ services:
 
 ## 🚀 Running the Stack
 
-Inside the `oauth2-proxy-behsa` directory, run the following command:
+clone the Repo
 
 ```bash
-chmod +x ./run.sh
-```
-```bash
-bash ./run.sh
+git clone https://github.com/soelz4/oauth2-proxy.git
 ```
 
-or
+```bash
+cd powerdns-dockerized
+```
+
+```bash
+vim .env
+```
+
+make `.env` file
+
+```.env
+# ----- OAUTH2-PROXY -----
+OAUTH2_PROXY_CLIENT_ID=<client_id>
+OAUTH2_PROXY_CLIENT_SECRET=<client_secret>
+OAUTH2_PROXY_COOKIE_SECRET=<cookie_secret>
+```
+
+inside the `oauth2-proxy-behsa` directory, run the following command:
 
 run `docker-compose.yml` manually after editing variables:
 

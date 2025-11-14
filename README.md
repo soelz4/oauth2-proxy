@@ -1,6 +1,6 @@
-# BEHSA OAuth2 Proxy Authentication Server with NGINX Reverse Proxy
+# OAuth2 Proxy Authentication Server with NGINX Reverse Proxy
 
-This repository contains a ready-to-deploy OAuth2 Proxy authentication server setup using **NGINX** as a reverse proxy and **Docker Compose** for service orchestration. It is used internally at **BEHSA** for authentication and secure routing of internal services.
+This repository contains a ready-to-deploy OAuth2 Proxy authentication server setup using **NGINX** as a reverse proxy and **Docker Compose** for service orchestration.
 
 ![ScreenShot](./screenshot.jpg "ScreenShot")
 
@@ -8,6 +8,7 @@ This repository contains a ready-to-deploy OAuth2 Proxy authentication server se
 
 ```text
 .
+├── docker-compose.yml
 ├── oauth2-proxy
 │   ├── assets
 │   │   ├── css
@@ -17,19 +18,17 @@ This repository contains a ready-to-deploy OAuth2 Proxy authentication server se
 │   │   ├── img
 │   │   │   └── bg.jpg
 │   │   └── logo
-│   │       └── behsa-logo.png
+│   │       └── eds-logo.png
 │   ├── error.html
 │   ├── nginx
 │   │   ├── certs
-│   │   │   ├── private.key
-│   │   │   └── public.crt
 │   │   └── conf.d
 │   │       └── default.conf
 │   └── sign_in.html
-├── podman-compose.yml
 ├── README.md
-├── screenshot.png
-└── setup.sh
+└── screenshot.jpg
+
+10 directories, 10 files
 ```
 
 ## ✅ Prerequisites
@@ -52,7 +51,7 @@ For styling, edit the `styles.css` file located in `oauth2-proxy/static/css/`.
 ### 2 - Images
 
 - Background image is stored in `oauth2-proxy/static/img/bg.jpg`
-- Logo image is located in `oauth2-proxy/static/logo/behsa-logo.png`
+- Logo image is located in `oauth2-proxy/static/logo/eds-logo.png`
 
 ### 3 - NGINX Configuration
 
@@ -102,10 +101,10 @@ server {
 ```yaml
 services:
   oauth2-proxy:
-    image: art.behsacorp.com/docker/oauth2-proxy:v7.9.0-alpine
+    image: quay.io/oauth2-proxy/oauth2-proxy:v7.13.0-amd64
     container_name: oauth2-proxy
     volumes:
-      - /opt/oauth2-proxy:/custom-ui:Z
+      - ./oauth2-proxy:/custom-ui:Z
       - /etc/ssl/certs/keycloak-ca.crt:/etc/ssl/certs/keycloak-ca.crt:ro
     environment:
       - OAUTH2_PROXY_PROVIDER=keycloak-oidc
@@ -113,28 +112,29 @@ services:
       - OAUTH2_PROXY_HTTP_ADDRESS=0.0.0.0:4180
       - OAUTH2_PROXY_CLIENT_SECRET=${OAUTH2_PROXY_CLIENT_SECRET}
       - OAUTH2_PROXY_COOKIE_SECRET=${OAUTH2_PROXY_COOKIE_SECRET}
-      - OAUTH2_PROXY_REDIRECT_URL=https://devsecops.behsacorp.com/oauth2/callback
-      - OAUTH2_PROXY_CUSTOM_SIGN_IN_LOGO=/custom-ui/assets/logo/behsa-logo.png
+      - OAUTH2_PROXY_REDIRECT_URL=<your_redirect_url>
+      - OAUTH2_PROXY_CUSTOM_SIGN_IN_LOGO=/custom-ui/assets/logo/eds-logo.png
       - OAUTH2_PROXY_EMAIL_DOMAINS=*
-      - OAUTH2_PROXY_OIDC_ISSUER_URL=https://auth.behsacorp.com/realms/master
-      - SSL_CERT_FILE=/etc/ssl/certs/keycloak-ca2.crt
-      - OAUTH2_PROXY_UPSTREAMS=http://172.18.119.100:5000
-      - OAUTH2_PROXY_UPSTREAM_TIMEOUT=7200s
+      - OAUTH2_PROXY_OIDC_ISSUER_URL=<your_oidc_issuer_url>
+      - SSL_CERT_FILE=/etc/ssl/certs/keycloak-ca.crt
+      - OAUTH2_PROXY_UPSTREAMS=<your_upstream_url>
+      - OAUTH2_PROXY_UPSTREAM_TIMEOUT=20s
       - OAUTH2_PROXY_CUSTOM_TEMPLATES_DIR=/custom-ui
       - OAUTH2_PROXY_COOKIE_SECURE=false
       - OAUTH2_PROXY_OIDC_EMAIL_VERIFIED=false
       - OAUTH2_PROXY_SKIP_EMAIL_VERIFICATION=true
     restart: unless-stopped
   nginx:
-    image: art.behsacorp.com/docker/nginx:alpine3.22
+    image: cgr.dev/chainguard/nginx:latest
+    # image: nginx:1.29.2-alpine3.22
     container_name: nginx
     ports:
       - "443:443"
       - "80:80"
     volumes:
-      - /opt/oauth2-proxy/assets:/usr/share/nginx/html/assets:ro,Z
-      - /opt/oauth2-proxy/nginx/conf.d:/etc/nginx/conf.d:ro
-      - /opt/oauth2-proxy/nginx/certs:/etc/nginx/certs:ro
+      - ./oauth2-proxy/assets:/usr/share/nginx/html/assets:ro,Z
+      - ./oauth2-proxy/nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./oauth2-proxy/nginx/certs:/etc/nginx/certs:ro
     restart: unless-stopped
 ```
 
@@ -165,7 +165,7 @@ OAUTH2_PROXY_CLIENT_SECRET=<client_secret>
 OAUTH2_PROXY_COOKIE_SECRET=<cookie_secret>
 ```
 
-inside the `oauth2-proxy-behsa` directory, run the following command:
+inside the `oauth2-proxy` directory, run the following command:
 
 run `docker-compose.yml` manually after editing variables:
 
@@ -177,7 +177,7 @@ This will start both the OAuth2 Proxy and the NGINX services in detached mode.
 
 ## 📌 Notes
 
-- Be sure your Docker volume paths (e.g., `/opt/oauth2-proxy-behsa/`) exist on the host machine.
+- Be sure your Docker volume paths exist on the host machine.
 - Adjust `redirect-url`, `upstream`, and other parameters in the `command` section to suit your environment.
 
 <p align="center">

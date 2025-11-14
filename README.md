@@ -180,4 +180,10 @@ This will start both the OAuth2 Proxy and the NGINX services in detached mode.
 - Be sure your Docker volume paths (e.g., `/opt/oauth2-proxy-behsa/`) exist on the host machine.
 - Adjust `redirect-url`, `upstream`, and other parameters in the `command` section to suit your environment.
 
-<br>![cat](https://github-production-user-asset-6210df.s3.amazonaws.com/62666332/253642655-0438a9e1-d47d-4570-873c-5ddd59f46e9e.svg)</br>
+<p align="center">
+  <picture>
+    <source srcset="https://raw.githubusercontent.com/nordtheme/assets/main/static/images/elements/separators/iceberg/footer/dark/spaced.svg" width="100%" media="(prefers-color-scheme: light), (prefers-color-scheme: no-preference)" />
+    <source srcset="https://raw.githubusercontent.com/nordtheme/assets/main/static/images/elements/separators/iceberg/footer/light/spaced.svg" width="100%" media="(prefers-color-scheme: dark)" />
+    <img src="https://raw.githubusercontent.com/nordtheme/assets/main/static/images/elements/separators/iceberg/footer/dark/spaced.svg" width="100%" />
+  </picture>
+</p>

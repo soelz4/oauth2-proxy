@@ -16,7 +16,8 @@ This repository contains a ready-to-deploy OAuth2 Proxy authentication server se
 │   │   ├── icon
 │   │   │   └── robot.png
 │   │   ├── img
-│   │   │   └── bg.jpg
+│   │   │   ├── bg.jpg
+│   │   │   └── biometrics.jpg
 │   │   └── logo
 │   │       └── eds-logo.png
 │   ├── error.html
@@ -28,7 +29,7 @@ This repository contains a ready-to-deploy OAuth2 Proxy authentication server se
 ├── README.md
 └── screenshot.jpg
 
-10 directories, 10 files
+10 directories, 11 files
 ```
 
 ## ✅ Prerequisites
@@ -46,12 +47,12 @@ You can customize the OAuth2 Proxy UI using the following files:
 - `sign_in.html`: Sign-in page
 - `error.html`: Error page
 
-For styling, edit the `styles.css` file located in `oauth2-proxy/static/css/`.
+For styling, edit the `styles.css` file located in `oauth2-proxy/assets/css/`.
 
 ### 2 - Images
 
-- Background image is stored in `oauth2-proxy/static/img/bg.jpg`
-- Logo image is located in `oauth2-proxy/static/logo/eds-logo.png`
+- Background image is stored in `oauth2-proxy/assets/img/biometrics.jpg`
+- Logo image is located in `oauth2-proxy/assets/logo/eds-logo.png`
 
 ### 3 - NGINX Configuration
 
